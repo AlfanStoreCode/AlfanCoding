@@ -10,6 +10,9 @@ const toast = document.getElementById('toast');
 const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
 const chatMessages = document.getElementById('chat-messages');
+const shortcutText = document.getElementById('shortcut-text');
+const pasteShortcutButton = document.getElementById('paste-shortcut');
+const importShortcutButton = document.getElementById('import-shortcut');
 
 let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
 
@@ -48,6 +51,51 @@ function updateSummary() {
     document.getElementById('income-total').textContent = formatCurrency(totals.income);
     document.getElementById('expense-total').textContent = formatCurrency(totals.expenses);
     document.getElementById('balance').textContent = formatCurrency(totals.balance);
+}
+
+function addTransaction(description, amount, type) {
+    transactions.push({
+        id: globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+        description,
+        amount,
+        type,
+        date: new Date().toLocaleDateString('ms-MY')
+    });
+
+    saveTransactions();
+    updateSummary();
+    renderTransactions();
+    updateAIMessage();
+}
+
+function importShortcutText(text) {
+    const amounts = [...text.matchAll(/\b(?:RM|MYR)\s*([0-9][0-9,]*(?:\.\d{1,2})?)\b/gi)];
+    if (amounts.length !== 1) {
+        showToast('Import perlu mengandungi satu jumlah RM atau MYR sahaja.');
+        return false;
+    }
+
+    const amount = Number(amounts[0][1].replace(/,/g, ''));
+    if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('Jumlah dalam teks tidak sah.');
+        return false;
+    }
+
+    const income = /\b(received|credited|refund(?:ed)?|cashback|cash back|money in|transfer received|transfer in|diterima|wang masuk|duit masuk|pindahan diterima|pindahan masuk|terima wang)\b/i.test(text);
+    const expense = /\b(paid|purchase|spent|sent|debited|deducted|dibayar|ditolak|didebitkan|transfer(?:red)? to|transfer(?:red)? out|payment (?:successful|completed|made)|bayaran (?:berjaya|dibuat)|pembayaran (?:berjaya|dibuat)|pembelian|wang keluar|duit keluar|hantar wang|pemindahan keluar|pindahan keluar)\b/i.test(text);
+
+    if (income === expense) {
+        showToast('Jenis transaksi tidak jelas. Teks perlu menyebut wang diterima atau bayaran dibuat.');
+        return false;
+    }
+
+    addTransaction(
+        income ? 'Touch ‘n Go eWallet money received' : 'Touch ‘n Go eWallet payment',
+        amount,
+        income ? 'income' : 'expense'
+    );
+    showToast('Transaksi iPhone berjaya diimport.');
+    return true;
 }
 
 function renderTransactions() {
@@ -118,6 +166,53 @@ function updateAIMessage() {
         aiMessage.textContent = `Anda menabung ${savingsRate.toFixed(1)}% daripada pendapatan. ${savingsRate >= 20 ? 'Tahniah, kadar simpanan anda sangat baik!' : 'Cubalah tingkatkan simpanan kepada sekurang-kurangnya 20%.'}`;
     }
 }
+
+function syncNativeTransactions() {
+    if (!window.AndroidFinance) return;
+
+    try {
+        const pending = JSON.parse(window.AndroidFinance.getPendingTransactions());
+        if (!Array.isArray(pending) || pending.length === 0) return;
+
+        const knownIds = new Set(transactions.map(transaction => transaction.id));
+        const imported = [];
+        const acknowledgedIds = [];
+        pending.forEach(transaction => {
+            if (!transaction || typeof transaction.id !== 'string') return;
+            if (knownIds.has(transaction.id)) {
+                acknowledgedIds.push(transaction.id);
+                return;
+            }
+            if ((transaction.type !== 'income' && transaction.type !== 'expense') ||
+                !Number.isFinite(Number(transaction.amount)) ||
+                Number(transaction.amount) <= 0) return;
+
+            knownIds.add(transaction.id);
+            acknowledgedIds.push(transaction.id);
+            imported.push(transaction);
+        });
+
+        if (imported.length > 0) {
+            transactions.push(...imported.map(transaction => ({
+                ...transaction,
+                amount: Number(transaction.amount)
+            })));
+            saveTransactions();
+            updateSummary();
+            renderTransactions();
+            updateAIMessage();
+            showToast(`${imported.length} transaksi Touch 'n Go ditambah.`);
+        }
+
+        if (acknowledgedIds.length > 0) {
+            window.AndroidFinance.acknowledgeTransactions(JSON.stringify(acknowledgedIds));
+        }
+    } catch (error) {
+        console.error('Tidak dapat menyegerakkan transaksi Android:', error);
+    }
+}
+
+window.syncNativeTransactions = syncNativeTransactions;
 
 function addChatMessage(message, sender = 'bot') {
     const messageElement = document.createElement('div');
@@ -207,7 +302,7 @@ document.querySelectorAll('[data-prompt]').forEach(button => {
 });
 
 const navLinks = document.querySelectorAll('.nav-link');
-const navSections = ['laman-utama', 'transaksi', 'ai-assistant']
+const navSections = ['laman-utama', 'transaksi', 'ai-assistant', 'iphone-shortcut']
     .map(id => document.getElementById(id))
     .filter(Boolean);
 
@@ -242,20 +337,35 @@ transactionForm.addEventListener('submit', event => {
         return;
     }
 
-    transactions.push({
-        id: globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
-        description,
-        amount,
-        type,
-        date: new Date().toLocaleDateString('ms-MY')
-    });
-
-    saveTransactions();
+    addTransaction(description, amount, type);
     transactionForm.reset();
-    updateSummary();
-    renderTransactions();
-    updateAIMessage();
     showToast('Transaksi berjaya ditambah.');
+});
+
+pasteShortcutButton.addEventListener('click', async () => {
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+        showToast('Clipboard tidak tersedia. Tampal teks secara manual.');
+        return;
+    }
+
+    try {
+        shortcutText.value = await navigator.clipboard.readText();
+        shortcutText.focus();
+        showToast('Teks Shortcut telah ditampal.');
+    } catch (error) {
+        console.error('Tidak dapat membaca clipboard:', error);
+        showToast('Akses clipboard ditolak. Tampal teks secara manual.');
+    }
+});
+
+importShortcutButton.addEventListener('click', () => {
+    const text = shortcutText.value.trim();
+    if (!text) {
+        showToast('Tiada teks transaksi untuk diimport.');
+        return;
+    }
+
+    if (importShortcutText(text)) shortcutText.value = '';
 });
 
 clearAllButton.addEventListener('click', () => {
@@ -275,6 +385,12 @@ analyzeButton.addEventListener('click', () => {
     addChatMessage(aiMessage.textContent);
 });
 
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncNativeTransactions();
+});
+window.setInterval(syncNativeTransactions, 5000);
+
+syncNativeTransactions();
 updateSummary();
 renderTransactions();
 updateAIMessage();

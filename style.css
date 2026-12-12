@@ -622,6 +622,87 @@ section {
     margin-top: 1.25rem;
 }
 
+.shortcut-section {
+    margin-top: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(103, 232, 249, 0.18);
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 100% 0, rgba(103, 232, 249, 0.1), transparent 18rem),
+        rgba(20, 18, 42, 0.82);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(18px);
+}
+
+.shortcut-section .section-heading {
+    margin-bottom: 0.7rem;
+}
+
+.shortcut-section h3 {
+    margin-top: 0.25rem;
+    color: #f2efff;
+}
+
+.shortcut-badge {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid rgba(103, 232, 249, 0.25);
+    border-radius: 999px;
+    background: rgba(103, 232, 249, 0.08);
+    color: #a5f3fc;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.shortcut-help,
+.shortcut-note {
+    color: #b7b2d0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.shortcut-help {
+    margin-bottom: 0.85rem;
+}
+
+#shortcut-text {
+    width: 100%;
+    min-height: 90px;
+    padding: 0.8rem;
+    resize: vertical;
+    border: 1px solid rgba(196, 181, 253, 0.2);
+    border-radius: 12px;
+    outline: none;
+    background: rgba(9, 8, 23, 0.68);
+    color: #f6f3ff;
+    line-height: 1.5;
+}
+
+#shortcut-text::placeholder {
+    color: #827c9f;
+}
+
+#shortcut-text:focus {
+    border-color: #67e8f9;
+    box-shadow: 0 0 0 4px rgba(103, 232, 249, 0.1);
+}
+
+.shortcut-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0.7rem 0;
+}
+
+.shortcut-secondary {
+    border: 1px solid rgba(196, 181, 253, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+
+.shortcut-note {
+    margin-top: 0.55rem;
+    font-size: 0.76rem;
+}
+
 .history-section .eyebrow {
     color: #7c83a1;
 }
@@ -1302,6 +1383,14 @@ body::before {
     }
 
     .input-section .btn {
+        width: 100%;
+    }
+
+    .shortcut-actions {
+        flex-direction: column;
+    }
+
+    .shortcut-actions .btn {
         width: 100%;
     }
 

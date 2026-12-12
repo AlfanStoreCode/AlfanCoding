@@ -27,6 +27,7 @@
             <li><a class="nav-link active" href="#laman-utama">Laman Utama</a></li>
             <li><a class="nav-link" href="#transaksi">Transaksi</a></li>
             <li><a class="nav-link" href="#ai-assistant">AI Assistant</a></li>
+            <li><a class="nav-link" href="#iphone-shortcut">iPhone</a></li>
         </ul>
     </nav>
 
@@ -127,6 +128,24 @@
                 <button class="btn ai-btn" id="analyze-btn" type="button">Analisis Kewangan</button>
             </section>
         </div>
+
+        <section class="shortcut-section" id="iphone-shortcut">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Import iPhone</span>
+                    <h3>Apple Shortcuts</h3>
+                </div>
+                <span class="shortcut-badge">On-device</span>
+            </div>
+            <p class="shortcut-help">iOS does not allow shortcuts to read Touch ’n Go push notifications. Open this dashboard in Safari over HTTPS. Share or copy transaction text into a Shortcut, set it to copy the text and open this dashboard, then paste it here. Text is analysed on this device only.</p>
+            <label class="sr-only" for="shortcut-text">Transaction text from Apple Shortcuts</label>
+            <textarea id="shortcut-text" rows="3" placeholder="Paste shared transaction details here, e.g. Received RM 25.00"></textarea>
+            <div class="shortcut-actions">
+                <button class="btn shortcut-secondary" id="paste-shortcut" type="button">Paste from Clipboard</button>
+                <button class="btn" id="import-shortcut" type="button">Import Transaction</button>
+            </div>
+            <p class="shortcut-note">Use a Shortcut with “Receive Text”, “Copy to Clipboard”, then “Open URL” with this dashboard’s address. Import requires one RM/MYR amount and clear received/paid wording.</p>
+        </section>
 
         <section class="history-section">
             <div class="section-heading">
