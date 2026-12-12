@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Finance Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bubble-field" aria-hidden="true">
+        <span class="bubble bubble-one"></span>
+        <span class="bubble bubble-two"></span>
+        <span class="bubble bubble-three"></span>
+        <span class="bubble bubble-four"></span>
+        <span class="bubble bubble-five"></span>
+        <span class="bubble bubble-six"></span>
+        <span class="bubble bubble-seven"></span>
+        <span class="bubble bubble-eight"></span>
+        <span class="bubble bubble-nine"></span>
+    </div>
+    <nav class="navbar">
+        <a class="logo" href="#laman-utama">
+            <span class="logo-mark">AI</span>
+            <span>Finance</span>
+        </a>
+        <ul>
+            <li><a class="nav-link active" href="#laman-utama">Laman Utama</a></li>
+            <li><a class="nav-link" href="#transaksi">Transaksi</a></li>
+            <li><a class="nav-link" href="#ai-assistant">AI Assistant</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <section id="laman-utama">
+            <div class="hero">
+                <div>
+                    <span class="eyebrow">Papan Kewangan Pintar</span>
+                    <h1>Urus wang dengan lebih yakin</h1>
+                    <p>Jejaki pendapatan, kawal perbelanjaan dan dapatkan gambaran kewangan dalam satu tempat.</p>
+                </div>
+                <div class="hero-badge" aria-label="Status kewangan">
+                    <span class="pulse"></span>
+                    Sistem aktif
+                </div>
+            </div>
+
+            <div class="cards">
+                <article class="card income-card">
+                    <div class="card-icon">↗</div>
+                    <div>
+                        <h3>Jumlah Pendapatan</h3>
+                        <h2 id="income-total">RM0.00</h2>
+                    </div>
+                </article>
+                <article class="card expense-card">
+                    <div class="card-icon">↘</div>
+                    <div>
+                        <h3>Jumlah Perbelanjaan</h3>
+                        <h2 id="expense-total">RM0.00</h2>
+                    </div>
+                </article>
+                <article class="card balance-card">
+                    <div class="card-icon">◎</div>
+                    <div>
+                        <h3>Baki Semasa</h3>
+                        <h2 id="balance">RM0.00</h2>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <div class="dashboard-grid">
+            <section class="input-section" id="transaksi">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">Catatan Baru</span>
+                        <h3>Tambah Transaksi</h3>
+                    </div>
+                </div>
+                <form id="transaction-form">
+                    <div class="input-group">
+                        <label for="description">Penerangan</label>
+                        <input type="text" id="description" placeholder="Contoh: Gaji atau Belanja makanan" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="amount">Jumlah (RM)</label>
+                            <input type="number" id="amount" placeholder="0.00" min="0.01" step="0.01" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="type">Jenis</label>
+                            <select id="type" required>
+                                <option value="">Pilih Jenis</option>
+                                <option value="income">Pendapatan</option>
+                                <option value="expense">Perbelanjaan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" type="submit"><span>＋</span> Tambah Transaksi</button>
+                </form>
+            </section>
+
+            <section class="ai-section" id="ai-assistant">
+                <div class="ai-heading">
+                    <div class="ai-icon">✦</div>
+                    <div>
+                        <span class="eyebrow">Asisten Pintar</span>
+                        <h3>AI Assistant</h3>
+                    </div>
+                </div>
+                <div class="chat-status"><span></span> Bersedia membantu</div>
+                <div id="chat-messages" class="chat-messages" aria-live="polite">
+                    <div class="chat-message bot">
+                        <span class="chat-avatar">AI</span>
+                        <p>Hai! Saya AI Finance Assistant. Tanya saya tentang bajet, simpanan atau analisis kewangan anda.</p>
+                    </div>
+                </div>
+                <div class="quick-prompts" aria-label="Cadangan soalan">
+                    <button type="button" data-prompt="Bagaimana keadaan kewangan saya?">Analisis kewangan</button>
+                    <button type="button" data-prompt="Cadangkan cara menyimpan wang">Tips simpanan</button>
+                </div>
+                <form id="chat-form" class="chat-form">
+                    <input type="text" id="chat-input" placeholder="Tanya tentang kewangan..." autocomplete="off" required>
+                    <button type="submit" aria-label="Hantar mesej">➤</button>
+                </form>
+                <p id="ai-message" class="sr-only">Tambah transaksi untuk mendapatkan cadangan kewangan.</p>
+                <button class="btn ai-btn" id="analyze-btn" type="button">Analisis Kewangan</button>
+            </section>
+        </div>
+
+        <section class="history-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Rekod Terkini</span>
+                    <h3>Senarai Transaksi</h3>
+                </div>
+                <button class="btn btn-danger" id="clear-all" type="button">Kosongkan Semua</button>
+            </div>
+            <ul id="transaction-list"></ul>
+        </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+</body>
+</html>
